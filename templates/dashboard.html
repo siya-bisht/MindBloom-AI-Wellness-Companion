@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | MindBloom</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo">
+            MindBloom ♡
+        </a>
+
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('diary') }}">My Diary</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <section class="dashboard-section">
+        <div class="dashboard-container">
+
+            <h1>Welcome to your space, {{ current_user.username }} ♡</h1>
+
+            <p class="dashboard-subtitle">
+                A little space to understand yourself, one day at a time.
+            </p>
+
+
+
+
+            <div class="dashboard-placeholder">
+                <h2>Your journey starts here.</h2>
+
+                <p>Your personal space is ready.</p>
+
+                <a href="{{ url_for('diary') }}" class="primary-btn">
+                    Open My Diary ♡
+                </a>
+                <a href="{{ url_for('mood_garden') }}" class="primary-btn">
+                    Visit My Mood Garden 🌷
+                </a>
+                <a href="{{ url_for('good_things') }}" class="primary-btn">
+                    Open Good Things Journal ♡
+                </a>
+                <a href="{{ url_for('habit_tracker') }}" class="primary-btn">
+                     Open My Habit Tracker 🌱
+                </a>
+
+                <a href="{{ url_for('ai_companion') }}" class="primary-btn">
+                   Talk to MindBloom ♡
+                </a>
+               
+
+            </div>
+
+        </div>
+    </section>
+
+{% include "_cat_companion.html" %}
+
+</body>
+</html>

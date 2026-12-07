@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Entry | MindBloom</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">✿ MindBloom</div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('diary') }}">My Diary</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    </div>
+
+</nav>
+
+<section class="diary-section">
+
+    <div class="diary-card">
+
+        <h1>Edit your thoughts ♡</h1>
+
+        <p>Every thought can grow and change, just like you.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>Entry title</label>
+
+            <input
+                type="text"
+                name="title"
+                maxlength="150"
+                value="{{ entry.title }}"
+                required
+            >
+
+            <label>How were you feeling?</label>
+
+            <select name="mood" required>
+
+                <option value="Happy"
+                    {% if entry.mood == "Happy" %}selected{% endif %}>
+                    Happy
+                </option>
+
+                <option value="Calm"
+                    {% if entry.mood == "Calm" %}selected{% endif %}>
+                    Calm
+                </option>
+
+                <option value="Sad"
+                    {% if entry.mood == "Sad" %}selected{% endif %}>
+                    Sad
+                </option>
+
+                <option value="Anxious"
+                    {% if entry.mood == "Anxious" %}selected{% endif %}>
+                    Anxious
+                </option>
+
+                <option value="Angry"
+                    {% if entry.mood == "Angry" %}selected{% endif %}>
+                    Angry
+                </option>
+
+                <option value="Excited"
+                    {% if entry.mood == "Excited" %}selected{% endif %}>
+                    Excited
+                </option>
+
+            </select>
+
+            <label>Your thoughts</label>
+
+            <textarea
+                name="content"
+                rows="9"
+                required>{{ entry.content }}</textarea>
+
+            <button class="auth-btn" type="submit">
+                Save changes ♡
+            </button>
+
+            <a href="{{ url_for('diary') }}" class="secondary-btn">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% include "_cat_companion.html" %}
+
+</body>
+</html>

@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Mood Garden | MindBloom</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="{{ url_for('dashboard') }}" class="logo">✿ MindBloom</a>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('diary') }}">My Diary</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<section class="mood-garden-section">
+
+    <div class="mood-garden-heading">
+        <h1>My Mood Garden 🌷</h1>
+        <p>Every day is a little part of your story.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="mood-calendar">
+
+        <div class="calendar-header">
+
+            {% if month == 1 %}
+                <a href="{{ url_for('mood_garden', month=12, year=year-1) }}">←</a>
+            {% else %}
+                <a href="{{ url_for('mood_garden', month=month-1, year=year) }}">←</a>
+            {% endif %}
+
+            <h2>{{ month_name }} {{ year }}</h2>
+
+            {% if month == 12 %}
+                <a href="{{ url_for('mood_garden', month=1, year=year+1) }}">→</a>
+            {% else %}
+                <a href="{{ url_for('mood_garden', month=month+1, year=year) }}">→</a>
+            {% endif %}
+
+        </div>
+
+        <div class="calendar-grid">
+
+            {% for weekday in ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] %}
+                <div class="calendar-weekday">{{ weekday }}</div>
+            {% endfor %}
+
+            {% for week in weeks %}
+                {% for day in week %}
+
+                    {% if day == 0 %}
+                        <div class="calendar-day empty"></div>
+                    {% else %}
+
+                        {% set record = mood_by_day.get(day) %}
+
+                        <button
+                            type="button"
+                            class="calendar-day {% if record %}mood-{{ record.mood|lower }}{% endif %} {% if today.day == day and today.month == month and today.year == year %}today{% endif %}"
+                            data-date="{{ '%04d-%02d-%02d'|format(year, month, day) }}"
+                            data-mood="{{ record.mood if record else '' }}"
+                            data-note="{{ record.note if record else '' }}"
+                        >
+                            <span>{{ day }}</span>
+
+                            {% if record %}
+                                <small>{{ record.mood }}</small>
+                            {% endif %}
+                        </button>
+
+                    {% endif %}
+
+                {% endfor %}
+            {% endfor %}
+
+        </div>
+
+        <div class="mood-legend">
+            <span>🟢 Amazing</span>
+            <span>🟩 Good</span>
+            <span>🟡 Okay</span>
+            <span>🟠 Bad</span>
+            <span>🔴 Terrible</span>
+        </div>
+
+    </div>
+
+    <div class="mood-entry-card">
+
+        <h2>How was your day? ♡</h2>
+        <p>Select a date on the calendar and record how you felt.</p>
+
+        <form method="POST" action="{{ url_for('save_mood') }}">
+
+            <label for="mood-date">Selected date</label>
+            <input
+                type="date"
+                id="mood-date"
+                name="mood_date"
+                value="{{ today.isoformat() }}"
+                required
+            >
+
+            <label for="mood">Choose your mood</label>
+            <select name="mood" id="mood" required>
+                <option value="">How did today feel?</option>
+                <option value="Amazing">🌻 Amazing</option>
+                <option value="Good">🌷 Good</option>
+                <option value="Okay">🌼 Okay</option>
+                <option value="Bad">🍂 Bad</option>
+                <option value="Terrible">🌧️ Terrible</option>
+            </select>
+
+            <label for="note">A little note (optional)</label>
+            <textarea
+                name="note"
+                id="note"
+                rows="3"
+                placeholder="Anything you'd like to remember about this day..."
+            ></textarea>
+
+            <button type="submit" class="auth-btn">
+                Save my day ♡
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script>
+    const calendarDays = document.querySelectorAll(".calendar-day[data-date]");
+    const dateInput = document.getElementById("mood-date");
+    const moodInput = document.getElementById("mood");
+    const noteInput = document.getElementById("note");
+
+    calendarDays.forEach(day => {
+        day.addEventListener("click", () => {
+            dateInput.value = day.dataset.date;
+            moodInput.value = day.dataset.mood;
+            noteInput.value = day.dataset.note;
+
+            document.querySelectorAll(".calendar-day").forEach(item => {
+                item.classList.remove("selected");
+            });
+
+            day.classList.add("selected");
+        });
+    });
+</script>
+
+{% include "_cat_companion.html" %}
+
+</body>
+</html>

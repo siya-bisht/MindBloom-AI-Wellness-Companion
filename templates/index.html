@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MindBloom | A Little Space for You</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="/" class="logo">
+            ✿ MindBloom
+        </a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Sign Up</a>
+        </div>
+
+    </nav>
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="tag">
+                ✧ A little corner of the internet, just for you ✧
+            </div>
+
+            <h1>A little space, just for you.</h1>
+
+            <p>
+                Your thoughts, your feelings, your memories.
+                A place to slow down, express yourself,
+                celebrate little victories and appreciate
+                the beautiful moments of everyday life.
+            </p>
+
+            <a href="{{ url_for('register') }}" class="primary-btn">
+                Begin your journey ♡
+            </a>
+
+            <p class="hero-note">
+                Make room for yourself. You deserve it.
+            </p>
+
+        </div>
+
+    </section>
+
+    <footer class="footer">
+
+        Made with ♡ for all the little things that matter.
+
+        <br><br>
+
+        © 2026 MindBloom. All rights reserved.
+
+    </footer>
+
+    {% include "_cat_companion.html" %}
+
+</body>
+</html>

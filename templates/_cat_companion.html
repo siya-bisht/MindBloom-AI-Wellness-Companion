@@ -1,0 +1,37 @@
+
+
+{% if current_user.is_authenticated and request.endpoint != 'index' %}
+
+<div
+    id="floating-cat-companion"
+    class="{% if request.endpoint == 'dashboard' %}walking-cat{% else %}sitting-cat{% endif %}"
+>
+    <div class="floating-cat">
+
+        {% if request.endpoint == 'dashboard' %}
+        <img
+            src="{{ url_for('static', filename='images/cat/cat-walk-white.gif') }}"
+            alt="MindBloom companion"
+            class="cat-image"
+        >
+        {% else %}
+        <img
+            src="{{ url_for('static', filename='images/cat/cat-sit-white.png') }}"
+            alt="MindBloom companion"
+            class="cat-image"
+        >
+        {% endif %}
+
+    </div>
+
+    <span class="floating-cat-name">
+        MindBloom ♡
+    </span>
+
+</div>
+
+{% if request.endpoint == 'dashboard' %}
+<script src="{{ url_for('static', filename='js/cat_companion.js') }}"></script>
+{% endif %}
+
+{% endif %}

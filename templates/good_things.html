@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Good Things Journal | MindBloom</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo">MindBloom ♡</a>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('diary') }}">My Diary</a>
+            <a href="{{ url_for('mood_garden') }}">Mood Garden</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <section class="good-things-section">
+        <div class="good-things-container">
+
+            <h1>My Good Things Journal ♡</h1>
+            <p class="good-things-subtitle">
+                A little collection of moments that made life beautiful.
+            </p>
+
+            <div class="good-thing-form-card">
+                <h2>Save a happy moment ✿</h2>
+
+                <form action="{{ url_for('add_good_thing') }}" method="POST">
+
+                    <label for="title">Give your memory a title</label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        placeholder="A little moment worth remembering..."
+                        maxlength="150"
+                        required
+                    >
+
+                    <label for="content">What happened?</label>
+                    <textarea
+                        id="content"
+                        name="content"
+                        placeholder="Write down something good..."
+                        rows="4"
+                        required
+                    ></textarea>
+
+                    <button type="submit" class="primary-btn">
+                        Save this moment ♡
+                    </button>
+
+                </form>
+            </div>
+
+            <div class="good-things-list">
+                <h2>Your little happy moments 🌷</h2>
+
+                {% if memories %}
+
+                    {% for memory in memories %}
+
+                        <div class="good-thing-card">
+
+                            <div class="good-thing-header">
+                                <h3>{{ memory.title }}</h3>
+
+                                <form
+                                    action="{{ url_for('toggle_favorite', memory_id=memory.id) }}"
+                                    method="POST"
+                                >
+                                    <button type="submit" class="favorite-btn">
+                                        {% if memory.is_favorite %}
+                                            ♥
+                                        {% else %}
+                                            ♡
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            </div>
+
+                            <p>{{ memory.content }}</p>
+
+                            <small>
+                                Saved on {{ memory.created_at.strftime('%d %B %Y') }}
+                            </small>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-good-things">
+                        <h3>No memories saved just yet ♡</h3>
+                        <p>
+                            Start collecting the little things that make you smile.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+                        </div>
+
+            <!-- Favourite Memories -->
+            <div class="good-things-list favorite-memories-section">
+
+                <h2>My Favourite Moments ♥</h2>
+
+                {% if favorite_memories %}
+
+                    {% for memory in favorite_memories %}
+
+                        <div class="good-thing-card">
+
+                            <h3>{{ memory.title }}</h3>
+
+                            <p>{{ memory.content }}</p>
+
+                            <small>
+                                Saved on {{ memory.created_at.strftime('%d %B %Y') }}
+                            </small>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-good-things">
+                        <h3>No favourites yet ♡</h3>
+                        <p>
+                            Tap the heart on a memory to save it here.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+    </section>
+
+{% include "_cat_companion.html" %}
+
+</body>
+</html>

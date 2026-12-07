@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Entry | MindBloom</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">✿ MindBloom</div>
+    <div class="nav-links">
+        <a href="{{ url_for('diary') }}">My Diary</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    </div>
+</nav>
+
+<section class="diary-section">
+    <div class="diary-card">
+        <h1>A page just for you.</h1>
+        <p>Write whatever is on your mind. This space is yours.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>Give your entry a title</label>
+            <input type="text" name="title" maxlength="150"
+                   placeholder="A little moment..." required>
+
+            <label>How are you feeling today?</label>
+            <select name="mood" required>
+                <option value="">Choose your mood</option>
+                <option value="Happy">Happy</option>
+                <option value="Calm">Calm</option>
+                <option value="Sad">Sad</option>
+                <option value="Anxious">Anxious</option>
+                <option value="Angry">Angry</option>
+                <option value="Excited">Excited</option>
+            </select>
+
+            <label>Your thoughts</label>
+            <textarea name="content" rows="9"
+                placeholder="Dear diary..." required></textarea>
+
+            <button class="auth-btn" type="submit">
+                Save my entry ♡
+            </button>
+
+        </form>
+    </div>
+</section>
+
+{% include "_cat_companion.html" %}
+
+</body>
+</html>

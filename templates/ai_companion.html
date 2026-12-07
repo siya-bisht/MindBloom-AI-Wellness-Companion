@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Safe Space | MindBloom</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="companion-page">
+
+    <nav class="navbar">
+        <div class="logo">✿ MindBloom</div>
+
+       
+<div class="nav-links">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+    <form method="POST"
+          action="{{ url_for('clear_ai_companion') }}"
+          onsubmit="return confirm('Are you sure you want to clear your conversation? This cannot be undone.');">
+
+        <button type="submit" class="clear-chat-btn">
+            Clear conversation
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('logout') }}">Logout</a>
+</div>
+
+    </nav>
+
+    <main class="companion-main">
+
+        <header class="companion-header">
+            <span class="companion-sparkle">✧ ･ﾟ</span>
+
+            <h1>Your safe little space ♡</h1>
+
+            <p>
+                No judgement, no pressure.
+                Just a little space to let your thoughts bloom.
+            </p>
+
+            <div class="companion-status">
+                <span class="status-dot"></span>
+                Here to listen
+            </div>
+        </header>
+
+        <section class="chat-room">
+
+            <div class="chat-messages" id="chatMessages">
+
+                {% if messages %}
+
+                    {% for message in messages %}
+
+                        <div class="chat-message
+                            {{ 'user-message' if message.role == 'user' else 'ai-message' }}">
+
+                            <div class="message-label">
+                                {% if message.role == 'user' %}
+                                    You ♡
+                                {% else %}
+                                    ✿ MindBloom
+                                {% endif %}
+                            </div>
+
+                            <div class="message-bubble">
+                                <p>{{ message.content }}</p>
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="chat-welcome">
+
+                        <div class="welcome-decoration">୨୧</div>
+
+                        <h2>Hey, lovely soul. 🌷</h2>
+
+                        <p>
+                            Take a breath. You're allowed to feel
+                            everything you're feeling.
+                        </p>
+
+                        <p>
+                            What's been on your mind lately?
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('ai_companion') }}"
+                  class="chat-input-form">
+
+                <textarea
+                    name="message"
+                    placeholder="Tell me what's on your mind..."
+                    rows="1"
+                    required></textarea>
+
+                <button type="submit" aria-label="Send message">
+                    ↑
+                </button>
+
+            </form>
+
+            <p class="chat-disclaimer">
+                A gentle reminder: share only what you're comfortable sharing. ♡
+            </p>
+
+        </section>
+
+    </main>
+
+    
+    
+<script>
+    const chatMessages = document.getElementById("chatMessages");
+    const messageInput = document.querySelector(
+        ".chat-input-form textarea"
+    );
+    const chatForm = document.querySelector(".chat-input-form");
+    const sendButton = chatForm.querySelector("button");
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    messageInput.addEventListener("input", function () {
+        this.style.height = "auto";
+        this.style.height = Math.min(this.scrollHeight, 120) + "px";
+    });
+
+messageInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && event.ctrlKey) {
+        event.preventDefault();
+        chatForm.requestSubmit();
+    }
+});
+
+
+    chatForm.addEventListener("submit", function () {
+        if (messageInput.value.trim() !== "") {
+            sendButton.disabled = true;
+            sendButton.textContent = "…";
+
+            const typing = document.createElement("div");
+            typing.className = "chat-message ai-message";
+            typing.innerHTML = `
+                <div class="message-label">✿ MindBloom</div>
+                <div class="message-bubble typing-indicator">
+                    <p>Gathering my thoughts ♡</p>
+                </div>
+            `;
+
+            chatMessages.appendChild(typing);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    });
+</script>
+
+
+
+{% include "_cat_companion.html" %}
+
+</body>
+</html>

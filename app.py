@@ -6,114 +6,114 @@ from extensions import db, login_manager
 from models import User, DiaryEntry, MoodDay, GoodThing, Habit, HabitCompletion, ChatMessage
 import calendar
 import requests
+import os
 from datetime import date
 
 app = Flask(__name__)
 app.config.from_object(Config)
-def analyze_mood(entry_text):
+def call_groq(messages, timeout=120):
+    """Send a chat request to Groq when GROQ_API_KEY is configured."""
+    api_key = os.environ.get("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not configured.")
 
-    try:
-        response = requests.post(
-            "http://localhost:11434/api/generate",
-            json={
-                "model": "llama3.2:3b",
-                "prompt": f"""
-                
+    response = requests.post(
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json"
+        },
+        json={
+            "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b"),
+            "messages": messages
+        },
+        timeout=timeout
+    )
+    response.raise_for_status()
+    result = response.json()
+    return result["choices"][0]["message"]["content"]
+
+
+def analyze_mood(entry_text):
+    system_prompt = """
 You are MindBloom's gentle and supportive AI mood analyst.
 
-Analyze the following personal diary entry.
-
-Present your response in a simple, warm and visually clean format.
+Analyze the personal diary entry and respond in a simple, warm and visually clean format.
 
 Include:
+1. Main emotion expressed: identify the strongest emotion.
+2. Other emotions present: mention additional emotions you notice.
+3. Emotional tone: briefly describe the overall emotional tone.
+4. End with a short, personal and supportive message. Do not add a heading for this final message.
 
-1. Main emotion expressed
-   Identify the strongest emotion.
-
-2. Other emotions present
-   Mention any additional emotions you notice.
-
-3. Emotional tone
-   Briefly describe the overall emotional tone.
-
-4. End with a short, personal and supportive message for the user.
-   Do not write a heading or label for this final message.
-   Let it flow naturally after the emotional analysis.
-
-IMPORTANT FORMATTING RULES:
-- Do not use asterisks.
-- Do not use Markdown formatting.
-- Do not use bold or italic text.
+Formatting rules:
+- Do not use asterisks or Markdown.
 - Use simple headings and normal text.
 - Keep the response warm, natural and easy to read.
 - Do not diagnose mental health conditions.
 - Do not make assumptions beyond the diary entry.
 - Be empathetic, gentle and non-judgmental.
+"""
 
-Diary entry:
-{entry_text}
+    try:
+        if os.environ.get("GROQ_API_KEY"):
+            return call_groq([
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": f"Diary entry:\\n{entry_text}"}
+            ])
 
-                """,
+        response = requests.post(
+            os.environ.get("OLLAMA_GENERATE_URL", "http://localhost:11434/api/generate"),
+            json={
+                "model": os.environ.get("OLLAMA_MODEL", "llama3.2:3b"),
+                "prompt": f"{system_prompt}\\n\\nDiary entry:\\n{entry_text}",
                 "stream": False
             },
             timeout=120
         )
-
         response.raise_for_status()
+        return response.json().get("response", "Unable to analyse this entry.")
 
-        result = response.json()
-
-        return result.get("response", "Unable to analyse this entry.")
-
-    except requests.exceptions.RequestException:
+    except (requests.exceptions.RequestException, KeyError, IndexError, TypeError):
         return "Mood analysis is temporarily unavailable. Please try again later."
 
+
 def get_companion_response(message, conversation_history):
+    system_prompt = """
+You are MindBloom's gentle and supportive AI Companion.
+
+Your purpose is to listen, understand and support the user.
+Be warm, empathetic, calm and non-judgmental.
+Respond naturally, like a caring conversation partner.
+Do not judge, shame or pressure the user.
+Do not diagnose mental health conditions.
+Do not pretend to be a human or a replacement for professional help.
+Give practical suggestions only when appropriate.
+Keep responses conversational and not unnecessarily long.
+"""
+
+    messages = [{"role": "system", "content": system_prompt}]
+    messages.extend(conversation_history)
+    messages.append({"role": "user", "content": message})
 
     try:
-        messages = [
-            {
-                "role": "system",
-                "content": """
-                You are MindBloom's gentle and supportive AI Companion.
-
-                Your purpose is to listen, understand and support the user.
-
-                Be warm, empathetic, calm and non-judgmental.
-                Respond naturally, like a caring conversation partner.
-                Do not judge, shame or pressure the user.
-                Do not diagnose mental health conditions.
-                Do not pretend to be a human or a replacement for professional help.
-                Give practical suggestions only when appropriate.
-                Keep responses conversational and not unnecessarily long.
-                """
-            }
-        ]
-
-        messages.extend(conversation_history)
-
-        messages.append({
-            "role": "user",
-            "content": message
-        })
+        if os.environ.get("GROQ_API_KEY"):
+            return call_groq(messages)
 
         response = requests.post(
-            "http://localhost:11434/api/chat",
+            os.environ.get("OLLAMA_CHAT_URL", "http://localhost:11434/api/chat"),
             json={
-                "model": "llama3.2:3b",
+                "model": os.environ.get("OLLAMA_MODEL", "llama3.2:3b"),
                 "messages": messages,
                 "stream": False
             },
             timeout=120
         )
-
         response.raise_for_status()
-
         result = response.json()
-
         return result["message"]["content"]
 
-    except requests.exceptions.RequestException:
+    except (requests.exceptions.RequestException, KeyError, IndexError, TypeError):
         return "I'm having a little trouble connecting right now. Please try again in a moment. ♡"
 
 # Initialize extensions

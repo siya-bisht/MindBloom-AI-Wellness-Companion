@@ -1,6 +1,8 @@
-# 🌸 MindBloom
+## 🌸 MindBloom – AI-Powered Digital Diary & Emotional Wellness Companion
 
-**An AI-powered personal diary and emotional wellness companion.**
+**Live Demo:** https://mindbloom-ai-wellness-companion.onrender.com
+
+Explore MindBloom, a cozy digital space designed for daily journaling, mood tracking, emotional wellness and AI-powered self-reflection.
 
 MindBloom is a cozy digital space designed to help users express their feelings, track their moods, build positive habits, and reflect on their personal growth.
 
